@@ -1970,18 +1970,18 @@
   };
   var SECOND_RANK = { b: RANK_7, w: RANK_2 };
   var SAN_NULLMOVE = "--";
-  function rank(square) {
-    return square >> 4;
+  function rank(square2) {
+    return square2 >> 4;
   }
-  function file(square) {
-    return square & 15;
+  function file(square2) {
+    return square2 & 15;
   }
   function isDigit(c) {
     return "0123456789".indexOf(c) !== -1;
   }
-  function algebraic(square) {
-    const f = file(square);
-    const r = rank(square);
+  function algebraic(square2) {
+    const f = file(square2);
+    const r = rank(square2);
     return "abcdefgh".substring(f, f + 1) + "87654321".substring(r, r + 1);
   }
   function swapColor(color) {
@@ -2202,18 +2202,18 @@
         }
       }
       const position = tokens[0];
-      let square = 0;
+      let square2 = 0;
       this.clear({ preserveHeaders });
       for (let i = 0; i < position.length; i++) {
         const piece = position.charAt(i);
         if (piece === "/") {
-          square += 8;
+          square2 += 8;
         } else if (isDigit(piece)) {
-          square += parseInt(piece, 10);
+          square2 += parseInt(piece, 10);
         } else {
           const color = piece < "a" ? WHITE : BLACK;
-          this._put({ type: piece.toLowerCase(), color }, algebraic(square));
-          square++;
+          this._put({ type: piece.toLowerCase(), color }, algebraic(square2));
+          square2++;
         }
       }
       this._turn = tokens[1];
@@ -2282,15 +2282,15 @@
         } else {
           const bigPawnSquare = this._epSquare + (this._turn === WHITE ? 16 : -16);
           const squares = [bigPawnSquare + 1, bigPawnSquare - 1];
-          for (const square of squares) {
-            if (square & 136) {
+          for (const square2 of squares) {
+            if (square2 & 136) {
               continue;
             }
             const color = this._turn;
-            if (this._board[square]?.color === color && this._board[square]?.type === PAWN) {
+            if (this._board[square2]?.color === color && this._board[square2]?.type === PAWN) {
               this._makeMove({
                 color,
-                from: square,
+                from: square2,
                 to: this._epSquare,
                 piece: PAWN,
                 captured: PAWN,
@@ -2342,22 +2342,22 @@
       return CASTLING_KEYS[index];
     }
     _computeHash() {
-      let hash = 0n;
+      let hash2 = 0n;
       for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (i & 136) {
           i += 7;
           continue;
         }
         if (this._board[i]) {
-          hash ^= this._pieceKey(i);
+          hash2 ^= this._pieceKey(i);
         }
       }
-      hash ^= this._epKey();
-      hash ^= this._castlingKey();
+      hash2 ^= this._epKey();
+      hash2 ^= this._castlingKey();
       if (this._turn === "b") {
-        hash ^= SIDE_KEY;
+        hash2 ^= SIDE_KEY;
       }
-      return hash;
+      return hash2;
     }
     /*
      * Called when the initial board setup is changed with put() or remove().
@@ -2379,8 +2379,8 @@
     reset() {
       this.load(DEFAULT_POSITION);
     }
-    get(square) {
-      return this._board[Ox88[square]];
+    get(square2) {
+      return this._board[Ox88[square2]];
     }
     findPiece(piece) {
       const squares = [];
@@ -2398,8 +2398,8 @@
       }
       return squares;
     }
-    put({ type, color }, square) {
-      if (this._put({ type, color }, square)) {
+    put({ type, color }, square2) {
+      if (this._put({ type, color }, square2)) {
         this._updateCastlingRights();
         this._updateEnPassantSquare();
         this._updateSetup(this.fen());
@@ -2412,14 +2412,14 @@
       this._board[sq] = piece;
       this._hash ^= this._pieceKey(sq);
     }
-    _put({ type, color }, square) {
+    _put({ type, color }, square2) {
       if (SYMBOLS.indexOf(type.toLowerCase()) === -1) {
         return false;
       }
-      if (!(square in Ox88)) {
+      if (!(square2 in Ox88)) {
         return false;
       }
-      const sq = Ox88[square];
+      const sq = Ox88[square2];
       if (type == KING && !(this._kings[color] == EMPTY || this._kings[color] == sq)) {
         return false;
       }
@@ -2437,9 +2437,9 @@
       this._hash ^= this._pieceKey(sq);
       delete this._board[sq];
     }
-    remove(square) {
-      const piece = this.get(square);
-      this._clear(Ox88[square]);
+    remove(square2) {
+      const piece = this.get(square2);
+      this._clear(Ox88[square2]);
       if (piece && piece.type === KING) {
         this._kings[piece.color] = EMPTY;
       }
@@ -2478,13 +2478,13 @@
         this._epSquare = EMPTY;
         return;
       }
-      const canCapture = (square) => !(square & 136) && this._board[square]?.color === this._turn && this._board[square]?.type === PAWN;
+      const canCapture = (square2) => !(square2 & 136) && this._board[square2]?.color === this._turn && this._board[square2]?.type === PAWN;
       if (!attackers.some(canCapture)) {
         this._hash ^= this._epKey();
         this._epSquare = EMPTY;
       }
     }
-    _attacked(color, square, verbose) {
+    _attacked(color, square2, verbose) {
       const attackers = [];
       for (let i = Ox88.a8; i <= Ox88.h1; i++) {
         if (i & 136) {
@@ -2495,7 +2495,7 @@
           continue;
         }
         const piece = this._board[i];
-        const difference = i - square;
+        const difference = i - square2;
         if (difference === 0) {
           continue;
         }
@@ -2522,7 +2522,7 @@
           const offset = RAYS[index];
           let j = i + offset;
           let blocked = false;
-          while (j !== square) {
+          while (j !== square2) {
             if (this._board[j] != null) {
               blocked = true;
               break;
@@ -2545,22 +2545,22 @@
         return false;
       }
     }
-    attackers(square, attackedBy) {
+    attackers(square2, attackedBy) {
       if (!attackedBy) {
-        return this._attacked(this._turn, Ox88[square], true);
+        return this._attacked(this._turn, Ox88[square2], true);
       } else {
-        return this._attacked(attackedBy, Ox88[square], true);
+        return this._attacked(attackedBy, Ox88[square2], true);
       }
     }
     _isKingAttacked(color) {
-      const square = this._kings[color];
-      return square === -1 ? false : this._attacked(swapColor(color), square);
+      const square2 = this._kings[color];
+      return square2 === -1 ? false : this._attacked(swapColor(color), square2);
     }
     hash() {
       return this._hash.toString(16);
     }
-    isAttacked(square, attackedBy) {
-      return this._attacked(attackedBy, Ox88[square]);
+    isAttacked(square2, attackedBy) {
+      return this._attacked(attackedBy, Ox88[square2]);
     }
     isCheck() {
       return this._isKingAttacked(this._turn);
@@ -2632,16 +2632,16 @@
     isGameOver() {
       return this.isCheckmate() || this.isDraw();
     }
-    moves({ verbose = false, square = void 0, piece = void 0 } = {}) {
-      const moves = this._moves({ square, piece });
+    moves({ verbose = false, square: square2 = void 0, piece = void 0 } = {}) {
+      const moves = this._moves({ square: square2, piece });
       if (verbose) {
         return moves.map((move) => new Move(this, move));
       } else {
         return moves.map((move) => this._moveToSan(move, moves));
       }
     }
-    _moves({ legal = true, piece = void 0, square = void 0 } = {}) {
-      const forSquare = square ? square.toLowerCase() : void 0;
+    _moves({ legal = true, piece = void 0, square: square2 = void 0 } = {}) {
+      const forSquare = square2 ? square2.toLowerCase() : void 0;
       const forPiece = piece?.toLowerCase();
       const moves = [];
       const us = this._turn;
@@ -2880,11 +2880,11 @@
       this._hash ^= SIDE_KEY;
     }
     undo() {
-      const hash = this._hash;
+      const hash2 = this._hash;
       const move = this._undoMove();
       if (move) {
         const prettyMove = new Move(this, move);
-        this._decPositionCount(hash);
+        this._decPositionCount(hash2);
         return prettyMove;
       }
       return null;
@@ -3247,8 +3247,8 @@
         } else if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[from] == moves[i].from && Ox88[to] == moves[i].to && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
           return moves[i];
         } else if (overlyDisambiguated) {
-          const square = algebraic(moves[i].from);
-          if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[to] == moves[i].to && (from == square[0] || from == square[1]) && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
+          const square2 = algebraic(moves[i].from);
+          if ((!piece || piece.toLowerCase() == moves[i].piece) && Ox88[to] == moves[i].to && (from == square2[0] || from == square2[1]) && (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
             return moves[i];
           }
         }
@@ -3326,9 +3326,9 @@
       }
       return output;
     }
-    squareColor(square) {
-      if (square in Ox88) {
-        const sq = Ox88[square];
+    squareColor(square2) {
+      if (square2 in Ox88) {
+        const sq = Ox88[square2];
         return (rank(sq) + file(sq)) % 2 === 0 ? "light" : "dark";
       }
       return null;
@@ -3357,18 +3357,18 @@
      * Keeps track of position occurrence counts for the purpose of repetition
      * checking. Old positions are removed from the map if their counts are reduced to 0.
      */
-    _getPositionCount(hash) {
-      return this._positionCount.get(hash) ?? 0;
+    _getPositionCount(hash2) {
+      return this._positionCount.get(hash2) ?? 0;
     }
     _incPositionCount() {
       this._positionCount.set(this._hash, (this._positionCount.get(this._hash) ?? 0) + 1);
     }
-    _decPositionCount(hash) {
-      const currentCount = this._positionCount.get(hash) ?? 0;
+    _decPositionCount(hash2) {
+      const currentCount = this._positionCount.get(hash2) ?? 0;
       if (currentCount === 1) {
-        this._positionCount.delete(hash);
+        this._positionCount.delete(hash2);
       } else {
-        this._positionCount.set(hash, currentCount - 1);
+        this._positionCount.set(hash2, currentCount - 1);
       }
     }
     _pruneComments() {
@@ -3474,15 +3474,15 @@
     return bonus;
   }
   function positionSample(fen, strength) {
-    let hash = 2166136261;
+    let hash2 = 2166136261;
     for (const char of `${fen.split(" ").slice(0, 4).join(" ")}:${strength}`) {
-      hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+      hash2 = Math.imul(hash2 ^ char.charCodeAt(0), 16777619);
     }
-    hash ^= hash >>> 16;
-    hash = Math.imul(hash, 2146121005);
-    hash ^= hash >>> 15;
-    hash = Math.imul(hash, 2221713035);
-    return ((hash ^ hash >>> 16) >>> 0) / 4294967296;
+    hash2 ^= hash2 >>> 16;
+    hash2 = Math.imul(hash2, 2146121005);
+    hash2 ^= hash2 >>> 15;
+    hash2 = Math.imul(hash2, 2221713035);
+    return ((hash2 ^ hash2 >>> 16) >>> 0) / 4294967296;
   }
   function choosePracticeMove(fen, bestmove, lines, strength, sample = positionSample) {
     const profiles = { 4: { budget: 240, temperature: 110 }, 10: { budget: 150, temperature: 65 }, 16: { budget: 70, temperature: 28 } };
@@ -3529,14 +3529,92 @@
     return candidates[candidates.length - 1].uci;
   }
 
+  // src/human-model.js
+  var SIZE = 1 << 18;
+  function ratingGroup(elo) {
+    if (!Number.isFinite(elo) || elo < 400 || elo >= 2200) throw Error("Rating must be between 400 and 2199");
+    return Math.floor(elo / 200) * 200;
+  }
+  function hash(value) {
+    let h = 2166136261;
+    for (let i = 0; i < value.length; i++) h = Math.imul(h ^ value.charCodeAt(i), 16777619);
+    return h >>> 0 & SIZE - 1;
+  }
+  function sqIndex(sq) {
+    return sq.charCodeAt(0) - 97 + (Number(sq[1]) - 1) * 8;
+  }
+  function square(index) {
+    return String.fromCharCode(97 + index % 8) + (Math.floor(index / 8) + 1);
+  }
+  function humanMoveFeatures(game, move, time, elo) {
+    if (time !== "rapid" && time !== "blitz") throw Error("Unsupported time class");
+    const black = game.turn() === "b", flip = black ? 56 : 0;
+    const frm = sqIndex(move.from) ^ flip, to = sqIndex(move.to) ^ flip;
+    function symbol(index) {
+      const piece = game.get(square(index ^ flip));
+      if (!piece) return ".";
+      return piece.color === game.turn() ? piece.type.toUpperCase() : piece.type;
+    }
+    const p = move.piece.toUpperCase(), capture = move.captured || "-", promo = move.promotion || "-";
+    const stage = Math.min(3, Math.floor(Number(game.fen().split(" ")[5]) / 10));
+    const features = [
+      `p:${p}`,
+      `f:${p}:${frm}`,
+      `t:${p}:${to}`,
+      `m:${p}:${frm}:${to}`,
+      `c:${p}:${capture}`,
+      `ct:${p}:${capture}:${to}`,
+      `prom:${promo}`,
+      `phase:${stage}:${p}:${to}`,
+      `step:${p}:${to % 8 - frm % 8}:${Math.floor(to / 8) - Math.floor(frm / 8)}`
+    ];
+    for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1]]) {
+      const x = to % 8 + dx, y = Math.floor(to / 8) + dy;
+      if (x >= 0 && x < 8 && y >= 0 && y < 8) features.push(`n:${p}:${dx}:${dy}:${symbol(y * 8 + x)}`);
+    }
+    const context = `${time}:${ratingGroup(elo)}`;
+    return [...features.map((x) => hash(`g:${x}`)), ...features.map((x) => hash(`${context}:${x}`))];
+  }
+  function predictHumanMove(fen, model, time, elo) {
+    if (!model || model.version !== 1 || model.size !== SIZE || !Array.isArray(model.weights) || model.weights.length !== SIZE) throw Error("Invalid model");
+    ratingGroup(elo);
+    const game = new Chess(fen), moves = game.moves({ verbose: true });
+    if (!moves.length) return null;
+    let best = null, bestScore = -Infinity;
+    for (const move of moves) {
+      let score = 0;
+      for (const index of humanMoveFeatures(game, move, time, elo)) {
+        const weight = model.weights[index];
+        if (!Number.isFinite(weight)) throw Error("Invalid model weight");
+        score += weight;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = move;
+      }
+    }
+    return `${best.from}${best.to}${best.promotion || ""}`;
+  }
+
   // src/panel.js
   var $ = (id) => document.getElementById(id);
   var state = { fen: null, visible: null, flipped: false, board: false };
   var worker = null;
   var generation = 0;
   var watchdog = null;
-  var settings = { live: true, side: "auto", strength: "10", style: "engine" };
+  var settings = { live: true, side: "auto", strength: "10", style: "engine", rating: "1000", time: "rapid" };
   var lastSignature = "";
+  var humanModelPromise = null;
+  function loadHumanModel() {
+    if (!humanModelPromise) humanModelPromise = fetch(chrome.runtime.getURL("models/human-move.json")).then((r) => {
+      if (!r.ok) throw Error("Model unavailable");
+      return r.json();
+    }).catch((e) => {
+      humanModelPromise = null;
+      throw e;
+    });
+    return humanModelPromise;
+  }
   var send = (type, data = {}) => parent.postMessage({ source: "clearboard-panel", type, ...data }, "*");
   function open(value) {
     $("launcher").hidden = value;
@@ -3578,6 +3656,11 @@
     $("side").value = settings.side;
     $("strength").value = settings.strength;
     $("style").value = settings.style;
+    $("rating").value = settings.rating;
+    $("time").value = settings.time;
+    $("strength-row").hidden = settings.style === "human";
+    $("rating-row").hidden = settings.style !== "human";
+    $("time-row").hidden = settings.style !== "human";
     $("status").textContent = !state.board ? "Looking for a board" : !state.fen ? "Position needs syncing" : "Position synced";
     $("turn").textContent = state.fen ? state.fen.split(" ")[1] === "w" ? "WHITE TO MOVE" : "BLACK TO MOVE" : "\u2014";
     $("analyze").disabled = !state.fen || !eligible();
@@ -3585,6 +3668,20 @@
   function resetMessage() {
     $("move").textContent = "\u2014";
     $("explanation").textContent = !state.board ? "Open a supported chess board to get started." : !state.fen ? "Start from the initial position, or sync a FEN below." : !eligible() ? "Waiting for your selected side to move." : settings.live ? "Live hints are on. Analyzing your side automatically." : "Live hints are off. Find a move to explore the position.";
+  }
+  function showMove(game, uci, suffix = "") {
+    const move = game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+    if (!move) throw Error("No legal move");
+    $("move").textContent = move.san;
+    let note = `${move.from} \u2192 ${move.to}`;
+    if (suffix) note += ` \xB7 ${suffix}`;
+    else if (move.isKingsideCastle() || move.isQueensideCastle()) note += " \xB7 Castle to bring your king to safety.";
+    else if (move.isPromotion()) note += ` \xB7 Promote your pawn to a ${{ q: "queen", r: "rook", b: "bishop", n: "knight" }[move.promotion]}.`;
+    else if (move.captured) note += ` \xB7 Capture the ${{ p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen" }[move.captured] || "piece"}.`;
+    else if (move.san.includes("+") || move.san.includes("#")) note += " \xB7 This move gives check.";
+    else note += " \xB7 Explore the position from here.";
+    $("explanation").textContent = note;
+    send("arrow", { move: uci });
   }
   function analyze() {
     if (!state.fen || !eligible()) return;
@@ -3598,6 +3695,21 @@
     const searchFen = state.fen, id = generation;
     $("move").textContent = "Thinking\u2026";
     $("explanation").textContent = "Calculating locally on your device.";
+    if (settings.style === "human") {
+      const rating = Number(settings.rating), time = settings.time;
+      loadHumanModel().then((model) => {
+        if (generation !== id || state.fen !== searchFen) return;
+        const uci = predictHumanMove(searchFen, model, time, rating);
+        if (!uci) throw Error("No move");
+        showMove(game, uci, "Experimental human-game model; not Elo calibrated.");
+      }).catch(() => {
+        if (generation !== id || state.fen !== searchFen) return;
+        stop();
+        $("move").textContent = "Unavailable";
+        $("explanation").textContent = "The human-game model could not be loaded. Reload the extension and page.";
+      });
+      return;
+    }
     worker = new Worker(chrome.runtime.getURL("vendor/stockfish.asm.js"));
     const engine = worker;
     const lines = /* @__PURE__ */ new Map();
@@ -3618,17 +3730,7 @@
       const bestmove = line.split(" ")[1];
       const uci = settings.style === "practice" ? choosePracticeMove(searchFen, bestmove, [...lines.values()], Number(settings.strength)) : bestmove;
       try {
-        const move = game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
-        if (!move) throw Error("No legal move");
-        $("move").textContent = move.san;
-        let note = `${move.from} \u2192 ${move.to}`;
-        if (move.isKingsideCastle() || move.isQueensideCastle()) note += " \xB7 Castle to bring your king to safety.";
-        else if (move.isPromotion()) note += ` \xB7 Promote your pawn to a ${{ q: "queen", r: "rook", b: "bishop", n: "knight" }[move.promotion]}.`;
-        else if (move.captured) note += ` \xB7 Capture the ${{ p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen" }[move.captured] || "piece"}.`;
-        else if (move.san.includes("+") || move.san.includes("#")) note += " \xB7 This move gives check.";
-        else note += " \xB7 Explore the position from here.";
-        $("explanation").textContent = note;
-        send("arrow", { move: uci });
+        showMove(game, uci);
         clearTimeout(watchdog);
         watchdog = null;
         engine.terminate();
@@ -3654,7 +3756,7 @@
   function save() {
     chrome.storage.local.set({ clearboard: settings });
   }
-  for (const id of ["live", "side", "strength", "style"]) $(id).addEventListener("change", () => {
+  for (const id of ["live", "side", "strength", "style", "rating", "time"]) $(id).addEventListener("change", () => {
     settings[id] = id === "live" ? $(id).checked : $(id).value;
     save();
     stop();

@@ -1,9 +1,14 @@
 import { Chess } from 'chess.js';
 import { parseEngineInfo, choosePracticeMove } from './practice-style.js';
+import { predictHumanMove } from './human-model.js';
 const $ = id => document.getElementById(id);
 let state = {fen:null, visible:null, flipped:false, board:false}, worker = null, generation = 0, watchdog = null;
-let settings = {live:true, side:'auto', strength:'10', style:'engine'};
-let lastSignature = '';
+let settings = {live:true, side:'auto', strength:'10', style:'engine', rating:'1000', time:'rapid'};
+let lastSignature = '', humanModelPromise = null;
+function loadHumanModel() {
+  if (!humanModelPromise) humanModelPromise = fetch(chrome.runtime.getURL('models/human-move.json')).then(r => { if (!r.ok) throw Error('Model unavailable'); return r.json(); }).catch(e => { humanModelPromise=null; throw e; });
+  return humanModelPromise;
+}
 const send = (type, data={}) => parent.postMessage({source:'clearboard-panel',type,...data}, '*');
 function open(value) { $('launcher').hidden=value; $('panel').hidden=!value; send('resize',{open:value}); }
 const header = document.querySelector('header');
@@ -16,6 +21,8 @@ function stop() { generation++; clearTimeout(watchdog); watchdog=null; if (worke
 function eligible() { if (!state.fen) return false; const turn = state.fen.split(' ')[1]; return settings.side === 'both' || turn === (settings.side === 'auto' ? (state.flipped ? 'b' : 'w') : settings.side); }
 function render() {
   $('live').checked=settings.live; $('side').value=settings.side; $('strength').value=settings.strength; $('style').value=settings.style;
+  $('rating').value=settings.rating; $('time').value=settings.time;
+  $('strength-row').hidden=settings.style==='human'; $('rating-row').hidden=settings.style!=='human'; $('time-row').hidden=settings.style!=='human';
   $('status').textContent = !state.board ? 'Looking for a board' : !state.fen ? 'Position needs syncing' : 'Position synced';
   $('turn').textContent = state.fen ? (state.fen.split(' ')[1] === 'w' ? 'WHITE TO MOVE' : 'BLACK TO MOVE') : '—';
   $('analyze').disabled = !state.fen || !eligible();
@@ -24,6 +31,20 @@ function resetMessage() {
   $('move').textContent='—';
   $('explanation').textContent = !state.board ? 'Open a supported chess board to get started.' : !state.fen ? 'Start from the initial position, or sync a FEN below.' : !eligible() ? 'Waiting for your selected side to move.' : settings.live ? 'Live hints are on. Analyzing your side automatically.' : 'Live hints are off. Find a move to explore the position.';
 }
+function showMove(game, uci, suffix='') {
+  const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4] || 'q'});
+  if (!move) throw Error('No legal move');
+  $('move').textContent=move.san;
+  let note = `${move.from} → ${move.to}`;
+  if (suffix) note += ` · ${suffix}`;
+  else if (move.isKingsideCastle() || move.isQueensideCastle()) note += ' · Castle to bring your king to safety.';
+  else if (move.isPromotion()) note += ` · Promote your pawn to a ${ {q:'queen',r:'rook',b:'bishop',n:'knight'}[move.promotion]}.`;
+  else if (move.captured) note += ` · Capture the ${ {p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'}[move.captured] || 'piece'}.`;
+  else if (move.san.includes('+') || move.san.includes('#')) note += ' · This move gives check.';
+  else note += ' · Explore the position from here.';
+  $('explanation').textContent=note;
+  send('arrow',{move:uci});
+}
 function analyze() {
   if (!state.fen || !eligible()) return;
   stop();
@@ -31,6 +52,19 @@ function analyze() {
   if (game.isGameOver()) { $('move').textContent='Game over'; $('explanation').textContent='There are no moves to suggest in this position.'; return; }
   const searchFen = state.fen, id = generation;
   $('move').textContent='Thinking…'; $('explanation').textContent='Calculating locally on your device.';
+  if (settings.style === 'human') {
+    const rating=Number(settings.rating), time=settings.time;
+    loadHumanModel().then(model => {
+      if (generation!==id || state.fen!==searchFen) return;
+      const uci=predictHumanMove(searchFen,model,time,rating);
+      if (!uci) throw Error('No move');
+      showMove(game,uci,'Experimental human-game model; not Elo calibrated.');
+    }).catch(() => {
+      if (generation!==id || state.fen!==searchFen) return;
+      stop(); $('move').textContent='Unavailable'; $('explanation').textContent='The human-game model could not be loaded. Reload the extension and page.';
+    });
+    return;
+  }
   worker = new Worker(chrome.runtime.getURL('vendor/stockfish.asm.js'));
   const engine = worker;
   const lines = new Map();
@@ -46,17 +80,7 @@ function analyze() {
     const bestmove=line.split(' ')[1];
     const uci=settings.style === 'practice' ? choosePracticeMove(searchFen,bestmove,[...lines.values()],Number(settings.strength)) : bestmove;
     try {
-      const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4] || 'q'});
-      if (!move) throw Error('No legal move');
-      $('move').textContent=move.san;
-      let note = `${move.from} → ${move.to}`;
-      if (move.isKingsideCastle() || move.isQueensideCastle()) note += ' · Castle to bring your king to safety.';
-      else if (move.isPromotion()) note += ` · Promote your pawn to a ${ {q:'queen',r:'rook',b:'bishop',n:'knight'}[move.promotion]}.`;
-      else if (move.captured) note += ` · Capture the ${ {p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'}[move.captured] || 'piece'}.`;
-      else if (move.san.includes('+') || move.san.includes('#')) note += ' · This move gives check.';
-      else note += ' · Explore the position from here.';
-      $('explanation').textContent=note;
-      send('arrow',{move:uci}); clearTimeout(watchdog); watchdog=null; engine.terminate(); if (worker===engine) worker=null;
+      showMove(game,uci); clearTimeout(watchdog); watchdog=null; engine.terminate(); if (worker===engine) worker=null;
     } catch { stop(); $('move').textContent='No move'; $('explanation').textContent='Could not find a legal move for this position.'; }
   };
   // The single-threaded Stockfish.js build already defaults to one thread.
@@ -73,7 +97,7 @@ function analyze() {
   engine.postMessage('go depth 12 movetime 1800');
 }
 function save() { chrome.storage.local.set({clearboard:settings}); }
-for (const id of ['live','side','strength','style']) $(id).addEventListener('change', () => {
+for (const id of ['live','side','strength','style','rating','time']) $(id).addEventListener('change', () => {
   settings[id] = id === 'live' ? $(id).checked : $(id).value; save(); stop(); render(); resetMessage(); if (settings.live && eligible()) analyze();
 });
 $('analyze').onclick=analyze;

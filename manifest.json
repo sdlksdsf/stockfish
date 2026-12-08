@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clearboard \u2014 Chess Coach",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "A private, on-device chess analysis companion for study and practice.",
   "permissions": [
     "storage"
