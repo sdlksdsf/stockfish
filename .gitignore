@@ -1,0 +1,10 @@
+node_modules/
+*.tgz
+
+# Release archives are generated locally.
+downloads/
+
+# Private datasets and local training environments
+google_drive/
+.venv/
+__pycache__/

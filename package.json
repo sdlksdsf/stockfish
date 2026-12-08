@@ -1,0 +1,19 @@
+{
+  "name": "clearboard-chess-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local chess analysis companion for Chromium browsers",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "11.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "jsdom": "26.1.0"
+  },
+  "type": "module"
+}

@@ -1,0 +1,149 @@
+{
+  "method": "Held-out-mover positions; compare matched rating input with fixed 1000 rating on identical positions. Opponents may appear in training.",
+  "bands": {
+    "blitz:1000": {
+      "n": 1072,
+      "conditioned_correct": 260,
+      "fixed_correct": 260,
+      "different_moves": 0,
+      "later": 899,
+      "opening": 173
+    },
+    "blitz:1200": {
+      "n": 937,
+      "conditioned_correct": 208,
+      "fixed_correct": 237,
+      "different_moves": 377,
+      "later": 794,
+      "opening": 143
+    },
+    "blitz:1400": {
+      "n": 1252,
+      "conditioned_correct": 326,
+      "fixed_correct": 336,
+      "different_moves": 506,
+      "later": 1074,
+      "opening": 178
+    },
+    "blitz:1600": {
+      "n": 870,
+      "conditioned_correct": 253,
+      "fixed_correct": 237,
+      "different_moves": 355,
+      "later": 749,
+      "opening": 121
+    },
+    "blitz:1800": {
+      "n": 338,
+      "conditioned_correct": 74,
+      "fixed_correct": 89,
+      "different_moves": 174,
+      "opening": 48,
+      "later": 290
+    },
+    "blitz:2000": {
+      "n": 127,
+      "conditioned_correct": 30,
+      "fixed_correct": 24,
+      "different_moves": 57,
+      "later": 104,
+      "opening": 23
+    },
+    "blitz:400": {
+      "n": 144,
+      "conditioned_correct": 36,
+      "fixed_correct": 33,
+      "different_moves": 42,
+      "opening": 31,
+      "later": 113
+    },
+    "blitz:600": {
+      "n": 284,
+      "conditioned_correct": 81,
+      "fixed_correct": 83,
+      "different_moves": 92,
+      "opening": 53,
+      "later": 231
+    },
+    "blitz:800": {
+      "n": 694,
+      "conditioned_correct": 204,
+      "fixed_correct": 204,
+      "different_moves": 302,
+      "later": 579,
+      "opening": 115
+    },
+    "rapid:1000": {
+      "n": 412,
+      "conditioned_correct": 101,
+      "fixed_correct": 101,
+      "different_moves": 0,
+      "later": 352,
+      "opening": 60
+    },
+    "rapid:1200": {
+      "n": 537,
+      "conditioned_correct": 134,
+      "fixed_correct": 133,
+      "different_moves": 172,
+      "later": 451,
+      "opening": 86
+    },
+    "rapid:1400": {
+      "n": 826,
+      "conditioned_correct": 219,
+      "fixed_correct": 220,
+      "different_moves": 363,
+      "later": 706,
+      "opening": 120
+    },
+    "rapid:1600": {
+      "n": 318,
+      "conditioned_correct": 82,
+      "fixed_correct": 78,
+      "different_moves": 115,
+      "opening": 47,
+      "later": 271
+    },
+    "rapid:1800": {
+      "n": 30,
+      "conditioned_correct": 8,
+      "fixed_correct": 8,
+      "different_moves": 9,
+      "opening": 7,
+      "later": 23
+    },
+    "rapid:2000": {
+      "n": 10,
+      "conditioned_correct": 1,
+      "fixed_correct": 3,
+      "different_moves": 7,
+      "opening": 2,
+      "later": 8
+    },
+    "rapid:400": {
+      "n": 87,
+      "conditioned_correct": 19,
+      "fixed_correct": 18,
+      "different_moves": 34,
+      "later": 68,
+      "opening": 19
+    },
+    "rapid:600": {
+      "n": 254,
+      "conditioned_correct": 65,
+      "fixed_correct": 63,
+      "different_moves": 90,
+      "later": 202,
+      "opening": 52
+    },
+    "rapid:800": {
+      "n": 493,
+      "conditioned_correct": 132,
+      "fixed_correct": 130,
+      "different_moves": 171,
+      "later": 393,
+      "opening": 100
+    }
+  }
+}

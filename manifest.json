@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "Clearboard \u2014 Chess Coach",
+  "version": "1.4.0",
+  "description": "A private, on-device chess analysis companion for study and practice.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://chess.com/*",
+    "https://*.chess.com/*",
+    "https://lichess.org/*",
+    "https://*.lichess.org/*"
+  ],
+  "action": {
+    "default_title": "Clearboard",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chess.com/*",
+        "https://*.chess.com/*"
+      ],
+      "js": [
+        "src/chesscom-main.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://chess.com/*",
+        "https://*.chess.com/*",
+        "https://lichess.org/*",
+        "https://*.lichess.org/*"
+      ],
+      "js": [
+        "dist/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.html",
+        "panel.css",
+        "dist/panel.js",
+        "vendor/stockfish.asm.js"
+      ],
+      "matches": [
+        "https://chess.com/*",
+        "https://*.chess.com/*",
+        "https://lichess.org/*",
+        "https://*.lichess.org/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

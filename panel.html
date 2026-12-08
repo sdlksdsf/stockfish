@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="panel.css"><title>Clearboard</title></head>
+<body>
+<button id="launcher" class="launcher" aria-label="Open Clearboard"><span>♞</span><i></i></button>
+<main id="panel" hidden>
+  <header><div class="brand-icon">♞</div><div class="brand"><strong>clearboard</strong><small>YOUR CHESS COMPANION</small></div><button id="close" class="icon-btn" aria-label="Minimize">—</button></header>
+  <div class="body">
+    <div class="eyebrow"><span class="dot"></span><span id="status">Looking for a board</span></div>
+    <h1>See the next move.</h1><p class="intro">A little clarity for your practice.</p>
+    <section class="move-card" aria-live="polite"><div class="card-top"><span>RECOMMENDED MOVE</span><span id="turn">—</span></div><div id="move" class="move">—</div><p id="explanation">Start from the initial position, or sync a FEN below.</p></section>
+    <button id="analyze" class="primary">Find a move <span>↗</span></button>
+    <div class="setting"><div><strong>Live hints</strong><small>Update as the board changes</small></div><label class="switch"><input id="live" type="checkbox" aria-label="Live hints"><span></span></label></div>
+    <div class="row"><label for="side">Play as</label><select id="side"><option value="auto">Board side</option><option value="w">White</option><option value="b">Black</option><option value="both">Both sides</option></select></div>
+    <div class="row"><label for="style">Move style</label><select id="style"><option value="engine">Engine</option><option value="practice">Practical · varied</option><option value="human">Human-data · experimental</option></select></div>
+    <div class="row" id="strength-row"><label for="strength">Strength</label><select id="strength"><option value="4">Gentle · 4/20</option><option value="10">Balanced · 10/20</option><option value="16">Strong · 16/20</option><option value="20">Maximum · 20/20</option></select></div>
+    <div class="row" id="rating-row" hidden><label for="rating">Rating band</label><select id="rating"><option value="400">400–599</option><option value="600">600–799</option><option value="800">800–999</option><option value="1000">1000–1199</option><option value="1200">1200–1399</option><option value="1400">1400–1599</option><option value="1600">1600–1799</option><option value="1800">1800–1999 · limited</option><option value="2000">2000–2199 · sparse</option></select></div>
+    <div class="row" id="time-row" hidden><label for="time">Game speed</label><select id="time"><option value="rapid">Rapid</option><option value="blitz">Blitz</option></select></div>
+    <details><summary>Position out of sync? <span>+</span></summary><p>Paste the full FEN for the visible position. Piece placement must match the board.</p><textarea id="fen" rows="2" placeholder="Paste full FEN here" aria-label="Position FEN"></textarea><button id="sync" class="secondary">Sync position</button><div id="fen-error" role="status"></div></details>
+    <p class="footnote">For study &amp; permitted practice only. Human-data mode is experimental and not Elo calibrated. Assistance is not a way to evade fair-play rules.</p>
+  </div>
+</main>
+<script src="dist/panel.js"></script>
+</body></html>
