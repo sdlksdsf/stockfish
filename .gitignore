@@ -1,0 +1,5 @@
+node_modules/
+*.tgz
+
+# Release archives are generated locally.
+downloads/
